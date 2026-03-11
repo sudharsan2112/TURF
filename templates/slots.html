@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+{% block title %}TurfEase — Pick a Slot{% endblock %}
+
+{% block head %}
+<style>
+  .slots-wrap {
+    max-width: 700px;
+    margin: 4rem auto;
+    padding: 0 1.5rem;
+  }
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 0.85rem;
+    margin-bottom: 2rem;
+    transition: color 0.2s;
+  }
+  .back-link:hover { color: var(--green); }
+
+  .slots-header { margin-bottom: 2.5rem; }
+  .selected-date-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(57,231,95,0.1);
+    border: 1px solid rgba(57,231,95,0.3);
+    border-radius: 8px;
+    padding: 6px 14px;
+    color: var(--green);
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+  }
+
+  .slot-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-bottom: 2rem;
+  }
+  .slot-label {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.2rem 1.5rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+  }
+  .slot-label:hover { border-color: var(--green); background: var(--surface2); }
+  .slot-label input[type="radio"] { display: none; }
+  .slot-label.selected-slot {
+    border-color: var(--green);
+    background: rgba(57,231,95,0.07);
+  }
+  .slot-radio-dot {
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    flex-shrink: 0;
+    transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .slot-label:hover .slot-radio-dot { border-color: var(--green); }
+  .slot-label.selected-slot .slot-radio-dot {
+    border-color: var(--green);
+    background: var(--green);
+  }
+  .slot-label.selected-slot .slot-radio-dot::after {
+    content: '';
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: #0b0f0c;
+  }
+  .slot-time {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 1.25rem;
+    letter-spacing: 0.5px;
+    flex: 1;
+  }
+  .slot-duration {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    background: var(--bg);
+    padding: 3px 10px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+  }
+
+  .no-slots {
+    text-align: center;
+    padding: 3rem;
+    color: var(--text-muted);
+  }
+  .no-slots-icon { font-size: 3rem; margin-bottom: 1rem; }
+
+  .form-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 2rem;
+  }
+  .form-section h3 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 1.2rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    color: var(--text-muted);
+  }
+  .form-group { margin-bottom: 1.2rem; }
+  .form-group label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 0.5rem;
+  }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  @media(max-width:500px){ .form-row { grid-template-columns: 1fr; } }
+
+  .submit-btn {
+    width: 100%;
+    justify-content: center;
+    font-size: 1.1rem;
+    padding: 1rem;
+    margin-top: 0.5rem;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="slots-wrap">
+  <a class="back-link" href="{{ url_for('index') }}">← Back to Dates</a>
+
+  <div class="slots-header fade-up">
+    <div class="selected-date-tag">📅 {{ selected_date }}</div>
+    <p class="section-label">Available Slots</p>
+    <h1 class="page-title">PICK YOUR<br><em style="color:var(--green);font-style:normal;">TIME SLOT</em></h1>
+  </div>
+
+  {% if slots %}
+  <form method="POST" action="{{ url_for('book') }}" id="bookForm">
+    <input type="hidden" name="date" value="{{ selected_date }}">
+
+    <div class="slot-cards fade-up fade-up-1">
+      {% for slot in slots %}
+      <label class="slot-label" onclick="selectSlot(this)">
+        <input type="radio" name="slot_id" value="{{ slot[0] }}" {% if loop.first %}checked{% endif %}>
+        <div class="slot-radio-dot {% if loop.first %}{% endif %}"></div>
+        <span class="slot-time">⏰ {{ slot[1] }}</span>
+        <span class="slot-duration">2 hrs</span>
+      </label>
+      {% endfor %}
+    </div>
+
+    <div class="form-section fade-up fade-up-2">
+      <h3>Your Details</h3>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="name">Full Name</label>
+          <input type="text" id="name" name="name" placeholder="e.g. Ravi Kumar" required>
+        </div>
+        <div class="form-group">
+          <label for="phone">Phone Number</label>
+          <input type="tel" id="phone" name="phone" placeholder="e.g. 9876543210" required>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary submit-btn">
+        Confirm Booking →
+      </button>
+    </div>
+  </form>
+  {% else %}
+  <div class="no-slots fade-up">
+    <div class="no-slots-icon">🚫</div>
+    <h3>No Slots Available</h3>
+    <p>All slots for this date are taken or have passed.</p>
+    <br>
+    <a href="{{ url_for('index') }}" class="btn btn-ghost">Choose Another Date</a>
+  </div>
+  {% endif %}
+</div>
+
+<script>
+  // Mark first as selected on load
+  document.querySelectorAll('.slot-label')[0]?.classList.add('selected-slot');
+
+  function selectSlot(el) {
+    document.querySelectorAll('.slot-label').forEach(l => l.classList.remove('selected-slot'));
+    el.classList.add('selected-slot');
+  }
+</script>
+{% endblock %}

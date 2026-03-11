@@ -1,0 +1,226 @@
+{% extends "base.html" %}
+{% block title %}TurfEase — Admin Panel{% endblock %}
+
+{% block head %}
+<style>
+  .admin-wrap {
+    max-width: 1000px;
+    margin: 3rem auto;
+    padding: 0 1.5rem;
+  }
+
+  .admin-grid {
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    gap: 2rem;
+    align-items: start;
+  }
+  @media(max-width:760px){ .admin-grid { grid-template-columns: 1fr; } }
+
+  .admin-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 2rem;
+    position: sticky;
+    top: 80px;
+  }
+  .admin-panel h2 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 800;
+    font-size: 1.3rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .form-group { margin-bottom: 1.2rem; }
+  .form-group label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-muted);
+    margin-bottom: 0.5rem;
+  }
+  .danger-btn {
+    width: 100%;
+    justify-content: center;
+    margin-top: 0.5rem;
+    background: var(--danger);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 0.85rem;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .danger-btn:hover { background: #cc3333; transform: translateY(-1px); }
+
+  .message-box {
+    border-radius: 8px;
+    padding: 0.85rem 1rem;
+    font-size: 0.88rem;
+    font-weight: 500;
+    margin-bottom: 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .message-success { background: rgba(57,231,95,0.12); border: 1px solid rgba(57,231,95,0.3); color: var(--green); }
+  .message-error { background: rgba(255,77,77,0.12); border: 1px solid rgba(255,77,77,0.3); color: var(--danger); }
+
+  /* Bookings table */
+  .bookings-section h2 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 800;
+    font-size: 1.5rem;
+    letter-spacing: 0.5px;
+    margin-bottom: 1.2rem;
+  }
+  .bookings-count {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(57,231,95,0.1);
+    border: 1px solid rgba(57,231,95,0.25);
+    border-radius: 20px;
+    padding: 3px 12px;
+    font-size: 0.8rem;
+    color: var(--green);
+    font-weight: 600;
+    margin-bottom: 1.2rem;
+  }
+
+  .bookings-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+  }
+  .bookings-table th {
+    text-align: left;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+    padding: 0.6rem 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .bookings-table td {
+    padding: 0.9rem 1rem;
+    border-bottom: 1px solid rgba(42,58,45,0.5);
+    vertical-align: middle;
+  }
+  .bookings-table tr:last-child td { border-bottom: none; }
+  .bookings-table tr:hover td { background: rgba(57,231,95,0.03); }
+  .ref-pill {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--green);
+    font-size: 0.95rem;
+  }
+  .table-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .no-bookings {
+    text-align: center;
+    padding: 3rem;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+  }
+  .view-link {
+    color: var(--green);
+    text-decoration: none;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+  .view-link:hover { text-decoration: underline; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="admin-wrap">
+  <div class="fade-up" style="margin-bottom:2rem;">
+    <p class="section-label">Administrator</p>
+    <h1 class="page-title">ADMIN<br><em style="color:var(--green);font-style:normal;">PANEL</em></h1>
+  </div>
+
+  <div class="admin-grid">
+    <!-- Controls -->
+    <div class="admin-panel fade-up fade-up-1">
+      <h2>🔧 Controls</h2>
+
+      {% if message %}
+        {% set parts = message.split(':', 1) %}
+        <div class="message-box message-{{ parts[0] }}">
+          {{ '✅' if parts[0] == 'success' else '❌' }} {{ parts[1] }}
+        </div>
+      {% endif %}
+
+      <form method="POST">
+        <div class="form-group">
+          <label for="password">Admin Password</label>
+          <input type="password" id="password" name="password" placeholder="Enter password" required>
+        </div>
+        <input type="hidden" name="action" value="reset">
+        <button type="submit" class="danger-btn" onclick="return confirm('Reset all bookings and regenerate slots?')">
+          🔄 Reset Database
+        </button>
+      </form>
+
+      <div style="margin-top:1.5rem; padding-top:1.5rem; border-top:1px solid var(--border); font-size:0.8rem; color:var(--text-muted); line-height:1.6;">
+        ⚠️ Reset will drop all bookings and regenerate 5 days of slots. This cannot be undone.
+      </div>
+    </div>
+
+    <!-- Bookings -->
+    <div class="bookings-section fade-up fade-up-2">
+      <h2>All Bookings</h2>
+      {% if bookings %}
+        <div class="bookings-count">{{ bookings|length }} active booking{{ 's' if bookings|length != 1 }}</div>
+        <div class="table-wrap">
+          <table class="bookings-table">
+            <thead>
+              <tr>
+                <th>Ref</th>
+                <th>Name</th>
+                <th>Phone</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for b in bookings %}
+              <tr>
+                <td><span class="ref-pill">{{ b.booking_ref }}</span></td>
+                <td>{{ b.booked_by }}</td>
+                <td>{{ b.phone or '—' }}</td>
+                <td>{{ b.slot_date }}</td>
+                <td>{{ b.slot_time }}</td>
+                <td><a class="view-link" href="{{ url_for('view_booking', ref=b.booking_ref) }}">View →</a></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="table-wrap">
+          <div class="no-bookings">No bookings yet.</div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

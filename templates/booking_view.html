@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}TurfEase — Booking {{ booking.booking_ref }}{% endblock %}
+
+{% block head %}
+<style>
+  .view-wrap {
+    max-width: 600px;
+    margin: 4rem auto;
+    padding: 0 1.5rem;
+  }
+  .booking-card {
+    background: var(--surface);
+    border: 1px solid rgba(57,231,95,0.25);
+    border-radius: 16px;
+    padding: 2.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .booking-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--green), #22c944);
+  }
+  .ref-big {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 3rem;
+    letter-spacing: 6px;
+    color: var(--green);
+    margin: 0.5rem 0 1.5rem;
+  }
+  .detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.2rem;
+    margin-bottom: 2rem;
+  }
+  .detail-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem;
+  }
+  .detail-box-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); margin-bottom: 0.3rem; }
+  .detail-box-value { font-weight: 600; font-size: 1rem; }
+  .cancel-zone {
+    border-top: 1px solid var(--border);
+    padding-top: 1.5rem;
+    margin-top: 0.5rem;
+  }
+  .cancel-zone p { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.75rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="view-wrap">
+  <a class="back-link" href="{{ url_for('index') }}" style="display:inline-flex;align-items:center;gap:6px;color:var(--text-muted);text-decoration:none;font-size:0.85rem;margin-bottom:2rem;transition:color 0.2s;">← Home</a>
+
+  <div class="booking-card fade-up">
+    <p class="section-label">Booking Details</p>
+    <div class="ref-big">{{ booking.booking_ref }}</div>
+
+    <div class="detail-grid">
+      <div class="detail-box">
+        <div class="detail-box-label">Name</div>
+        <div class="detail-box-value">{{ booking.booked_by }}</div>
+      </div>
+      <div class="detail-box">
+        <div class="detail-box-label">Phone</div>
+        <div class="detail-box-value">{{ booking.phone or '—' }}</div>
+      </div>
+      <div class="detail-box">
+        <div class="detail-box-label">Date</div>
+        <div class="detail-box-value">{{ booking.slot_date }}</div>
+      </div>
+      <div class="detail-box">
+        <div class="detail-box-label">Time</div>
+        <div class="detail-box-value">{{ booking.slot_time }}</div>
+      </div>
+    </div>
+
+    <span class="tag tag-green">✅ Confirmed</span>
+
+    <div class="cancel-zone">
+      <p>Need to cancel this booking?</p>
+      <form method="POST" action="{{ url_for('cancel', ref=booking.booking_ref) }}" onsubmit="return confirm('Cancel this booking?')">
+        <button type="submit" class="btn btn-danger" style="width:100%;justify-content:center;">Cancel Booking</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

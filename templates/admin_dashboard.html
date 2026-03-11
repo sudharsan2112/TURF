@@ -1,0 +1,567 @@
+{% extends "base.html" %}
+{% block title %}TurfEase — Admin Dashboard{% endblock %}
+
+{% block head %}
+<style>
+  /* ── Layout ── */
+  .dash-wrap { max-width: 1200px; margin: 0 auto; padding: 2.5rem 1.5rem 4rem; }
+
+  /* ── Top bar ── */
+  .dash-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 2.5rem;
+  }
+  .dash-title-block .section-label { margin-bottom: 0.25rem; }
+  .dash-title-block h1 { font-family: 'Barlow Condensed', sans-serif; font-weight: 900; font-size: 2.4rem; letter-spacing: -0.5px; line-height: 1; }
+  .dash-title-block h1 em { font-style: normal; color: var(--green); }
+  .topbar-actions { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; }
+
+  /* ── Flash messages ── */
+  .flash-success {
+    background: rgba(57,231,95,0.1);
+    border: 1px solid rgba(57,231,95,0.3);
+    color: var(--green);
+    border-radius: 8px;
+    padding: 0.8rem 1.2rem;
+    font-size: 0.88rem;
+    font-weight: 500;
+    margin-bottom: 1.5rem;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .flash-error {
+    background: rgba(255,77,77,0.1);
+    border: 1px solid rgba(255,77,77,0.3);
+    color: var(--danger);
+    border-radius: 8px;
+    padding: 0.8rem 1.2rem;
+    font-size: 0.88rem;
+    font-weight: 500;
+    margin-bottom: 1.5rem;
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  /* ── Stats cards ── */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.4rem 1.5rem;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .stat-card:hover { border-color: rgba(57,231,95,0.4); }
+  .stat-card-accent {
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 4px;
+    border-radius: 12px 0 0 12px;
+  }
+  .stat-label-sm {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--text-muted);
+    margin-bottom: 0.5rem;
+    padding-left: 0.75rem;
+  }
+  .stat-num-lg {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 2.8rem;
+    line-height: 1;
+    padding-left: 0.75rem;
+  }
+  .stat-sub {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    padding-left: 0.75rem;
+    margin-top: 0.3rem;
+  }
+
+  /* ── Filters bar ── */
+  .filters-bar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.2rem 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: flex-end;
+    margin-bottom: 1.5rem;
+  }
+  .filter-group { display: flex; flex-direction: column; gap: 0.3rem; }
+  .filter-group label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+  .filter-group input,
+  .filter-group select {
+    width: auto;
+    min-width: 150px;
+    padding: 0.55rem 0.9rem;
+    font-size: 0.88rem;
+  }
+  .filter-group.flex-1 { flex: 1; min-width: 180px; }
+  .filter-actions { display: flex; gap: 0.5rem; align-items: flex-end; margin-left: auto; }
+
+  /* Status tabs */
+  .status-tabs { display: flex; gap: 0.4rem; }
+  .status-tab {
+    padding: 0.5rem 1.1rem;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: all 0.2s;
+    letter-spacing: 0.3px;
+  }
+  .status-tab:hover { border-color: var(--green); color: var(--green); }
+  .status-tab.active { background: var(--green); color: #0b0f0c; border-color: var(--green); }
+
+  /* ── Table section ── */
+  .table-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .table-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 800;
+    font-size: 1.2rem;
+    letter-spacing: 0.5px;
+  }
+  .result-count {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+  .result-count strong { color: var(--green); }
+
+  .table-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 1.5rem;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+  }
+  thead th {
+    text-align: left;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--text-muted);
+    padding: 0.8rem 1.2rem;
+    border-bottom: 1px solid var(--border);
+    background: rgba(0,0,0,0.2);
+    white-space: nowrap;
+  }
+  tbody td {
+    padding: 1rem 1.2rem;
+    border-bottom: 1px solid rgba(42,58,45,0.4);
+    vertical-align: middle;
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover td { background: rgba(57,231,95,0.025); }
+
+  .ref-pill {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    letter-spacing: 2.5px;
+    color: var(--green);
+    font-size: 0.95rem;
+  }
+  .name-cell { font-weight: 600; }
+  .phone-cell { font-family: monospace; font-size: 0.87rem; color: var(--text-muted); }
+  .date-cell { font-weight: 500; white-space: nowrap; }
+  .time-cell { color: var(--text-muted); white-space: nowrap; font-size: 0.83rem; }
+
+  /* Status badge */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .badge-booked { background: rgba(57,231,95,0.12); color: var(--green); border: 1px solid rgba(57,231,95,0.25); }
+  .badge-available { background: rgba(122,155,128,0.1); color: var(--text-muted); border: 1px solid var(--border); }
+
+  /* Actions */
+  .action-cell { white-space: nowrap; display: flex; gap: 0.5rem; align-items: center; }
+  .btn-sm {
+    padding: 0.35rem 0.85rem;
+    font-size: 0.78rem;
+    border-radius: 6px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    cursor: pointer;
+    border: none;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    transition: all 0.2s;
+  }
+  .btn-sm-view {
+    background: rgba(57,231,95,0.1);
+    color: var(--green);
+    border: 1px solid rgba(57,231,95,0.25);
+  }
+  .btn-sm-view:hover { background: rgba(57,231,95,0.2); }
+  .btn-sm-cancel {
+    background: rgba(255,77,77,0.1);
+    color: var(--danger);
+    border: 1px solid rgba(255,77,77,0.25);
+  }
+  .btn-sm-cancel:hover { background: rgba(255,77,77,0.2); }
+
+  .empty-row td {
+    text-align: center;
+    padding: 3.5rem;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+  }
+  .empty-icon { font-size: 2rem; margin-bottom: 0.5rem; display: block; }
+
+  /* ── Pagination ── */
+  .pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+  }
+  .page-btn {
+    padding: 0.45rem 0.9rem;
+    border-radius: 7px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+  .page-btn:hover { border-color: var(--green); color: var(--green); }
+  .page-btn.active { background: var(--green); color: #0b0f0c; border-color: var(--green); }
+  .page-btn.disabled { opacity: 0.35; pointer-events: none; }
+
+  /* ── Danger zone ── */
+  .danger-zone {
+    background: rgba(255,77,77,0.05);
+    border: 1px solid rgba(255,77,77,0.2);
+    border-radius: 12px;
+    padding: 1.5rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: 2.5rem;
+  }
+  .danger-zone-text h3 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 800;
+    font-size: 1.1rem;
+    color: var(--danger);
+    margin-bottom: 0.25rem;
+  }
+  .danger-zone-text p { font-size: 0.82rem; color: var(--text-muted); }
+
+  /* Reset modal */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    z-index: 999;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(4px);
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2.5rem;
+    width: 100%;
+    max-width: 420px;
+    margin: 1rem;
+    position: relative;
+  }
+  .modal h3 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 800;
+    font-size: 1.5rem;
+    margin-bottom: 0.75rem;
+    color: var(--danger);
+  }
+  .modal p { font-size: 0.88rem; color: var(--text-muted); line-height: 1.6; margin-bottom: 1.5rem; }
+  .modal-actions { display: flex; gap: 0.75rem; }
+  .modal-actions .btn { flex: 1; justify-content: center; }
+  .modal-close {
+    position: absolute;
+    top: 1rem; right: 1rem;
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 1.2rem;
+    cursor: pointer;
+  }
+  .modal-close:hover { color: var(--text); }
+
+  @media(max-width: 640px) {
+    .dash-topbar { flex-direction: column; align-items: flex-start; }
+    thead th:nth-child(5), tbody td:nth-child(5) { display: none; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dash-wrap">
+
+  <!-- Top bar -->
+  <div class="dash-topbar fade-up">
+    <div class="dash-title-block">
+      <p class="section-label">Administrator</p>
+      <h1>ADMIN <em>DASHBOARD</em></h1>
+    </div>
+    <div class="topbar-actions">
+      <a href="{{ url_for('index') }}" class="btn btn-ghost" style="font-size:0.85rem;padding:0.55rem 1.2rem;">← View Site</a>
+      <a href="{{ url_for('admin_logout') }}" class="btn btn-ghost" style="font-size:0.85rem;padding:0.55rem 1.2rem;">Logout</a>
+    </div>
+  </div>
+
+  <!-- Flash messages -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, msg in messages %}
+      <div class="flash-{{ category }}">
+        {{ '✅' if category == 'success' else '❌' }} {{ msg }}
+      </div>
+    {% endfor %}
+  {% endwith %}
+
+  <!-- Stats -->
+  <div class="stats-grid fade-up fade-up-1">
+    <div class="stat-card">
+      <div class="stat-card-accent" style="background:var(--green)"></div>
+      <div class="stat-label-sm">Total Slots</div>
+      <div class="stat-num-lg">{{ stats.total }}</div>
+      <div class="stat-sub">across 5 days</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-accent" style="background:#f5a623"></div>
+      <div class="stat-label-sm">Booked</div>
+      <div class="stat-num-lg" style="color:#f5a623;">{{ stats.booked }}</div>
+      <div class="stat-sub">
+        {% if stats.total > 0 %}{{ ((stats.booked / stats.total) * 100)|int }}% occupancy{% endif %}
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-accent" style="background:var(--green)"></div>
+      <div class="stat-label-sm">Available</div>
+      <div class="stat-num-lg">{{ stats.available }}</div>
+      <div class="stat-sub">open for booking</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-accent" style="background:#7a9b80"></div>
+      <div class="stat-label-sm">Showing</div>
+      <div class="stat-num-lg" style="color:var(--text-muted);">{{ total_filtered }}</div>
+      <div class="stat-sub">after filters</div>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <form method="GET" action="{{ url_for('admin_dashboard') }}">
+    <div class="filters-bar fade-up fade-up-2">
+      <div class="filter-group flex-1">
+        <label>Search</label>
+        <input type="text" name="search" value="{{ search }}" placeholder="Name, phone or ref…">
+      </div>
+      <div class="filter-group">
+        <label>Date</label>
+        <select name="date">
+          <option value="">All dates</option>
+          {% for d in dates %}
+          <option value="{{ d }}" {% if filter_date == d %}selected{% endif %}>{{ d }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Status</label>
+        <div class="status-tabs">
+          <a href="{{ url_for('admin_dashboard', search=search, date=filter_date, status='all') }}"
+             class="status-tab {% if filter_status == 'all' %}active{% endif %}">All</a>
+          <a href="{{ url_for('admin_dashboard', search=search, date=filter_date, status='booked') }}"
+             class="status-tab {% if filter_status == 'booked' %}active{% endif %}">Booked</a>
+          <a href="{{ url_for('admin_dashboard', search=search, date=filter_date, status='available') }}"
+             class="status-tab {% if filter_status == 'available' %}active{% endif %}">Free</a>
+        </div>
+      </div>
+      <div class="filter-actions">
+        <button type="submit" class="btn btn-primary" style="padding:0.6rem 1.3rem;font-size:0.88rem;">Filter</button>
+        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-ghost" style="padding:0.6rem 1.1rem;font-size:0.88rem;">Clear</a>
+      </div>
+    </div>
+  </form>
+
+  <!-- Table -->
+  <div class="table-header fade-up fade-up-3">
+    <span class="table-title">All Slots</span>
+    <span class="result-count"><strong>{{ total_filtered }}</strong> result{{ 's' if total_filtered != 1 }} &nbsp;·&nbsp; Page {{ page }} of {{ total_pages }}</span>
+  </div>
+
+  <div class="table-wrap fade-up fade-up-3">
+    <table>
+      <thead>
+        <tr>
+          <th>Ref / Status</th>
+          <th>Name</th>
+          <th>Phone</th>
+          <th>Date</th>
+          <th>Time Slot</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% if slots %}
+          {% for s in slots %}
+          <tr>
+            <td>
+              {% if s.booked_by %}
+                <div class="ref-pill">{{ s.booking_ref }}</div>
+                <div style="margin-top:4px;"><span class="badge badge-booked">● Booked</span></div>
+              {% else %}
+                <span class="badge badge-available">○ Available</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if s.booked_by %}
+                <span class="name-cell">{{ s.booked_by }}</span>
+              {% else %}
+                <span style="color:var(--text-muted);font-size:0.82rem;">—</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if s.phone %}
+                <span class="phone-cell">{{ s.phone }}</span>
+              {% else %}
+                <span style="color:var(--text-muted);">—</span>
+              {% endif %}
+            </td>
+            <td class="date-cell">{{ s.slot_date }}</td>
+            <td class="time-cell">{{ s.slot_time }}</td>
+            <td>
+              <div class="action-cell">
+                {% if s.booked_by %}
+                  <a href="{{ url_for('view_booking', ref=s.booking_ref) }}" class="btn-sm btn-sm-view" target="_blank">View</a>
+                  <form method="POST" action="{{ url_for('admin_cancel', ref=s.booking_ref) }}"
+                        onsubmit="return confirm('Cancel booking {{ s.booking_ref }}?')">
+                    <button type="submit" class="btn-sm btn-sm-cancel">Cancel</button>
+                  </form>
+                {% else %}
+                  <span style="font-size:0.78rem;color:var(--text-muted);">No action</span>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        {% else %}
+          <tr class="empty-row">
+            <td colspan="6">
+              <span class="empty-icon">🔍</span>
+              No slots match your filters.
+            </td>
+          </tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Pagination -->
+  {% if total_pages > 1 %}
+  <div class="pagination fade-up">
+    <a href="{{ url_for('admin_dashboard', page=page-1, date=filter_date, status=filter_status, search=search) }}"
+       class="page-btn {% if page == 1 %}disabled{% endif %}">← Prev</a>
+
+    {% for p in range(1, total_pages + 1) %}
+      {% if p == page or p == 1 or p == total_pages or (p >= page - 1 and p <= page + 1) %}
+        <a href="{{ url_for('admin_dashboard', page=p, date=filter_date, status=filter_status, search=search) }}"
+           class="page-btn {% if p == page %}active{% endif %}">{{ p }}</a>
+      {% elif p == page - 2 or p == page + 2 %}
+        <span style="color:var(--text-muted);padding:0 4px;">…</span>
+      {% endif %}
+    {% endfor %}
+
+    <a href="{{ url_for('admin_dashboard', page=page+1, date=filter_date, status=filter_status, search=search) }}"
+       class="page-btn {% if page == total_pages %}disabled{% endif %}">Next →</a>
+  </div>
+  {% endif %}
+
+  <!-- Danger Zone -->
+  <div class="danger-zone fade-up">
+    <div class="danger-zone-text">
+      <h3>⚠️ Danger Zone</h3>
+      <p>Reset the entire database. This will delete all bookings and regenerate 5 days of empty slots. This action cannot be undone.</p>
+    </div>
+    <button class="btn btn-danger" onclick="document.getElementById('resetModal').classList.add('open')">
+      🔄 Reset Database
+    </button>
+  </div>
+</div>
+
+<!-- Reset confirmation modal -->
+<div class="modal-overlay" id="resetModal">
+  <div class="modal">
+    <button class="modal-close" onclick="document.getElementById('resetModal').classList.remove('open')">✕</button>
+    <h3>Reset Database?</h3>
+    <p>This will <strong style="color:var(--danger)">permanently delete all {{ stats.booked }} active booking{{ 's' if stats.booked != 1 }}</strong> and regenerate 5 days of empty slots. There is no way to undo this.</p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="document.getElementById('resetModal').classList.remove('open')">Cancel</button>
+      <form method="POST" action="{{ url_for('admin_reset') }}" style="flex:1;">
+        <button type="submit" class="btn btn-danger" style="width:100%;justify-content:center;">Yes, Reset</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Close modal on overlay click
+  document.getElementById('resetModal').addEventListener('click', function(e) {
+    if (e.target === this) this.classList.remove('open');
+  });
+</script>
+{% endblock %}

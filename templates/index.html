@@ -1,0 +1,247 @@
+{% extends "base.html" %}
+{% block title %}TurfEase — Book Your Turf{% endblock %}
+
+{% block head %}
+<style>
+  .hero {
+    padding: 5rem 2rem 3rem;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  .hero-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 1.5rem;
+  }
+  .hero-eyebrow::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+    max-width: 120px;
+  }
+  .hero-title { margin-bottom: 1rem; }
+  .hero-title em {
+    font-style: normal;
+    color: var(--green);
+    position: relative;
+  }
+  .hero-sub {
+    color: var(--text-muted);
+    font-size: 1.05rem;
+    max-width: 500px;
+    line-height: 1.6;
+    margin-bottom: 3rem;
+  }
+
+  .stats-row {
+    display: flex;
+    gap: 2rem;
+    margin-bottom: 4rem;
+    flex-wrap: wrap;
+  }
+  .stat { border-left: 3px solid var(--green); padding-left: 1rem; }
+  .stat-num {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 800;
+    font-size: 1.8rem;
+    color: var(--green);
+  }
+  .stat-label { font-size: 0.8rem; color: var(--text-muted); letter-spacing: 0.5px; }
+
+  .dates-section { padding: 0 2rem 4rem; max-width: 1100px; margin: 0 auto; }
+  .dates-section h2 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 800;
+    font-size: 1.4rem;
+    letter-spacing: 1px;
+    margin-bottom: 1.5rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+  }
+
+  .date-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 1rem;
+  }
+
+  .date-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    cursor: pointer;
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+  .date-card::before {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--green);
+    transform: scaleX(0);
+    transition: transform 0.25s;
+    transform-origin: left;
+  }
+  .date-card:hover { border-color: var(--green); transform: translateY(-4px); box-shadow: 0 12px 32px rgba(0,0,0,0.4); }
+  .date-card:hover::before { transform: scaleX(1); }
+  .date-card:first-child { border-color: rgba(57,231,95,0.4); }
+  .date-card:first-child .date-day { color: var(--green); }
+
+  .date-weekday {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--text-muted);
+    margin-bottom: 0.4rem;
+  }
+  .date-day {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 800;
+    font-size: 2.2rem;
+    line-height: 1;
+    margin-bottom: 0.2rem;
+  }
+  .date-month { font-size: 0.85rem; color: var(--text-muted); }
+  .date-slots-tag {
+    margin-top: 0.8rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--green);
+    letter-spacing: 0.5px;
+  }
+  .today-badge {
+    position: absolute;
+    top: 10px; right: 10px;
+    background: var(--green);
+    color: #0b0f0c;
+    font-size: 0.6rem;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 20px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  form { display: none; }
+
+  .features {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 3rem 2rem;
+    margin-top: 2rem;
+  }
+  .features-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 2rem;
+  }
+  .feature-item { display: flex; gap: 1rem; align-items: flex-start; }
+  .feature-icon {
+    font-size: 1.5rem;
+    background: rgba(57,231,95,0.1);
+    border-radius: 8px;
+    width: 44px; height: 44px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .feature-title { font-weight: 600; font-size: 0.95rem; margin-bottom: 0.25rem; }
+  .feature-desc { font-size: 0.82rem; color: var(--text-muted); line-height: 1.5; }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="hero fade-up">
+  <div class="hero-eyebrow">
+    <span class="section-label">Open for Bookings</span>
+  </div>
+  <h1 class="page-title hero-title">
+    YOUR GAME,<br>
+    YOUR <em>SCHEDULE</em>.
+  </h1>
+  <p class="hero-sub">Book a premium turf slot in seconds. Pick your date, choose your time, and get a QR code confirmation instantly.</p>
+
+  <div class="stats-row fade-up fade-up-1">
+    <div class="stat">
+      <div class="stat-num">3</div>
+      <div class="stat-label">Slots / Day</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">2HR</div>
+      <div class="stat-label">Per Booking</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">5</div>
+      <div class="stat-label">Days Available</div>
+    </div>
+  </div>
+</section>
+
+<section class="dates-section">
+  <h2>Select a Date</h2>
+  <div class="date-grid">
+    {% for date in dates %}
+    {% set parts = date.split('-') %}
+    {% set weekdays = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'] %}
+    {% set months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'] %}
+    <div class="date-card fade-up fade-up-{{ loop.index }}" onclick="submitDate('{{ date }}')">
+      {% if loop.first %}<span class="today-badge">Today</span>{% endif %}
+      <div class="date-weekday">{{ date }}</div>
+      <div class="date-day">{{ parts[2] }}</div>
+      <div class="date-month">{{ months[parts[1]|int - 1] }} {{ parts[0] }}</div>
+      <div class="date-slots-tag">⚡ 3 slots available</div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <form method="POST" action="{{ url_for('slots') }}" id="dateForm">
+    <input type="hidden" name="selected_date" id="selected_date_input" />
+  </form>
+</section>
+
+<div class="features">
+  <div class="features-inner">
+    <div class="feature-item">
+      <div class="feature-icon">🏷️</div>
+      <div>
+        <div class="feature-title">Instant Booking Ref</div>
+        <div class="feature-desc">Get a unique reference code and QR code the moment you book.</div>
+      </div>
+    </div>
+    <div class="feature-item">
+      <div class="feature-icon">🔗</div>
+      <div>
+        <div class="feature-title">Shareable Link</div>
+        <div class="feature-desc">Share your booking with teammates via a unique URL.</div>
+      </div>
+    </div>
+    <div class="feature-item">
+      <div class="feature-icon">❌</div>
+      <div>
+        <div class="feature-title">Easy Cancellation</div>
+        <div class="feature-desc">Can't make it? Cancel your booking and free the slot for others.</div>
+      </div>
+    </div>
+    <div class="feature-item">
+      <div class="feature-icon">⏱️</div>
+      <div>
+        <div class="feature-title">Real-Time Availability</div>
+        <div class="feature-desc">Past slots are automatically hidden. Always see what's open now.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function submitDate(date) {
+    document.getElementById('selected_date_input').value = date;
+    document.getElementById('dateForm').submit();
+  }
+</script>
+{% endblock %}

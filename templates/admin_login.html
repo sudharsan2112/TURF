@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}TurfEase — Admin Login{% endblock %}
+
+{% block head %}
+<style>
+  .login-wrap {
+    min-height: calc(100vh - 130px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+  }
+  .login-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 3rem 2.5rem;
+    width: 100%;
+    max-width: 420px;
+    position: relative;
+    overflow: hidden;
+  }
+  .login-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--green), #22c944);
+  }
+  .login-icon {
+    font-size: 2.5rem;
+    text-align: center;
+    margin-bottom: 1.5rem;
+  }
+  .login-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 2rem;
+    letter-spacing: 1px;
+    text-align: center;
+    margin-bottom: 0.4rem;
+  }
+  .login-sub {
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    margin-bottom: 2rem;
+  }
+  .form-group { margin-bottom: 1.2rem; }
+  .form-group label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-muted);
+    margin-bottom: 0.5rem;
+  }
+  .login-btn {
+    width: 100%;
+    justify-content: center;
+    font-size: 1.05rem;
+    padding: 0.9rem;
+    margin-top: 0.5rem;
+    border: none;
+    cursor: pointer;
+  }
+  .error-box {
+    background: rgba(255,77,77,0.1);
+    border: 1px solid rgba(255,77,77,0.3);
+    color: var(--danger);
+    border-radius: 8px;
+    padding: 0.8rem 1rem;
+    font-size: 0.875rem;
+    margin-bottom: 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .pass-wrap { position: relative; }
+  .pass-wrap input { padding-right: 3rem; }
+  .toggle-pass {
+    position: absolute;
+    right: 0.9rem;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 1rem;
+    padding: 0;
+    line-height: 1;
+  }
+  .toggle-pass:hover { color: var(--green); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="login-wrap">
+  <div class="login-card fade-up">
+    <div class="login-icon">🔐</div>
+    <div class="login-title">ADMIN LOGIN</div>
+    <p class="login-sub">Enter your password to access the dashboard</p>
+
+    {% if error %}
+    <div class="error-box">❌ {{ error }}</div>
+    {% endif %}
+
+    <form method="POST">
+      <div class="form-group">
+        <label for="password">Admin Password</label>
+        <div class="pass-wrap">
+          <input type="password" id="password" name="password" placeholder="••••••••" required autofocus>
+          <button type="button" class="toggle-pass" onclick="togglePass()">👁️</button>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary login-btn">Enter Dashboard →</button>
+    </form>
+  </div>
+</div>
+
+<script>
+  function togglePass() {
+    const inp = document.getElementById('password');
+    inp.type = inp.type === 'password' ? 'text' : 'password';
+  }
+</script>
+{% endblock %}
